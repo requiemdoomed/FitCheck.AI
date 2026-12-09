@@ -7,9 +7,6 @@ the app gives a new version and old caches are dropped. Run after editing any
 page, stylesheet or script:
 
     python scripts/build_sw.py
-
-tests/static/test_pages.py fails if sw.js is out of date.
-Swayam Shakya
 """
 
 import hashlib
@@ -17,7 +14,6 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-
 
 def shell_files():
     files = sorted(p.name for p in ROOT.glob("*.html"))
@@ -27,7 +23,6 @@ def shell_files():
         for pat in patterns:
             files += sorted(str(p.relative_to(ROOT)) for p in (ROOT / folder).glob(pat) if "vendor" not in p.parts)
     return files
-
 
 def version(files):
     h = hashlib.sha256()
@@ -84,12 +79,11 @@ self.addEventListener("fetch", (event) => {
 });
 """
 
-
 def render():
     files = shell_files()
     return TEMPLATE.replace("__VERSION__", version(files)).replace("__SHELL__", json.dumps(files, indent=2))
 
-
 if __name__ == "__main__":
     (ROOT / "sw.js").write_text(render(), encoding="utf-8")
+    
     print(f"sw.js written: {len(shell_files())} files precached")
