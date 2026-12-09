@@ -1,6 +1,5 @@
 """
 Turns an outfit + its context into the feature vector the ML models use.
-
 This file is shared by the training notebook and the live API, so training
 and prediction can never disagree about what a feature means. If you change
 the feature list, retrain (re-run the notebook); the API checks the list
@@ -57,7 +56,6 @@ def feature_names():
     for field, cats in CATEGORICAL_FEATURES.items():
         names += [f"{field}={c}" for c in cats]
     return names
-
 
 def build_features(items, ctx, rule_result=None):
     """Raw feature dict for one outfit. `rule_result` avoids rescoring if given."""
@@ -118,7 +116,6 @@ def build_features(items, ctx, rule_result=None):
         "palette": ctx.get("palette") or "any",
     }
 
-
 def to_matrix(rows, encoders):
     """
     rows: list of raw feature dicts. encoders: {field: fitted OneHotEncoder}.
@@ -131,7 +128,6 @@ def to_matrix(rows, encoders):
         enc = encoders[field].transform(col)
         parts.append(enc.toarray() if hasattr(enc, "toarray") else np.asarray(enc))
     return np.hstack(parts)
-
 
 def make_encoders():
     """Fit one-hot encoders on the fixed vocabularies (not on data)."""
