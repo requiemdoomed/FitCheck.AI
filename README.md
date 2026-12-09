@@ -1,4 +1,4 @@
-# FitCheck.AI
+# [FitCheck.AI](https://requiemdoomed.github.io/FitCheck.AI/)
 
 **A web app that answers "what should I wear today?" using the clothes you actually own,
 and shows the answer as a realistic photo of a person wearing them.**
