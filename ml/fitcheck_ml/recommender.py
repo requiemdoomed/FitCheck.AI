@@ -35,25 +35,20 @@ SHORTLIST = {"top": 7, "bottom": 7, "dress": 4, "footwear": 6, "outerwear": 3, "
 ML_POOL = 80          # how many rule-ranked outfits go through the ML models
 RANDOM_POOL = 4       # "generate another" samples among this many of the best
 
-
 class NotEnoughItems(Exception):
     def __init__(self, missing):
         self.missing = missing
         super().__init__("not enough items")
 
-
 def signature(items):
     ids = sorted(str(it["id"]) for it in items)
     return hashlib.sha1(",".join(ids).encode(), usedforsecurity=False).hexdigest()  # an id, not a security hash
 
-
 def _need_outer(ctx):
     return ctx["temperature_c"] < 12 or ctx["weather"] == "snowy"
 
-
 def _want_outer(ctx):
     return ctx["temperature_c"] < 21 or ctx["weather"] in ("rainy", "windy")
-
 
 def _shortlist(items, ctx):
     by_role = {role: [] for role in SHORTLIST}
@@ -63,7 +58,6 @@ def _shortlist(items, ctx):
         pool.sort(key=lambda it: rules.item_prefit(it, ctx), reverse=True)
         by_role[role] = pool[: SHORTLIST[role]]
     return by_role
-
 
 def missing_roles(items):
     cats = {it["category"] for it in items}
@@ -77,11 +71,9 @@ def missing_roles(items):
             missing.append("bottom")
     return missing
 
-
 def _rule_total(components, weights):
     w = sum(weights[k] for k in ("occasion", "weather", "color", "style"))
     return sum(weights[k] * components[k]["score"] for k in ("occasion", "weather", "color", "style")) / w
-
 
 def build_candidates(items, ctx):
     """Every reasonable outfit from the shortlist, rule-scored."""
@@ -116,7 +108,6 @@ def build_candidates(items, ctx):
     candidates.sort(key=lambda c: c["rule_total"], reverse=True)
     return candidates
 
-
 def item_affinity(cand_items, liked_counts, disliked_counts):
     """+ for pieces that keep showing up in liked outfits, - for disliked ones."""
     vals = []
@@ -127,7 +118,6 @@ def item_affinity(cand_items, liked_counts, disliked_counts):
     if not vals:
         return 0.5
     return 0.5 + 0.5 * (sum(vals) / len(vals))
-
 
 def recommend(items, ctx, bundle=None, history=None, liked_counts=None, disliked_counts=None,
               exclude=(), recent=None, rng=None):
@@ -222,10 +212,8 @@ def recommend(items, ctx, bundle=None, history=None, liked_counts=None, disliked
 
 ROLE_ORDER = {"outerwear": 0, "top": 1, "dress": 1, "bottom": 2, "footwear": 3, "accessory": 4}
 
-
 def order_items(items):
     return sorted(items, key=lambda it: ROLE_ORDER[it["category"]])
-
 
 # ---------------------------------------------------------------------------
 # explanation
@@ -246,11 +234,9 @@ COLOUR_SENTENCES = {
     "clash": "Two of the colours compete a little. Swap one for a neutral if that bothers you.",
 }
 
-
 def _names(items, roles):
     picked = [it["name"] for it in items if it["category"] in roles]
     return " and ".join(picked) if picked else ""
-
 
 def explain(cand, ctx, engine, used_feedback):
     items = cand["items"]
