@@ -25,9 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INLINE_SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
 META = re.compile(r'\n  <meta http-equiv="Content-Security-Policy"[^>]*>')
 
-
 WEATHER = "https://api.open-meteo.com"
-
 
 def policy(hashes):
     script = " ".join(["'self'", "'wasm-unsafe-eval'"] + [f"'sha256-{h}'" for h in hashes])
@@ -47,18 +45,14 @@ def policy(hashes):
         "form-action 'self'",
     ])
 
-
 def script_hashes(html):
     return [base64.b64encode(hashlib.sha256(m.encode("utf-8")).digest()).decode()
             for m in INLINE_SCRIPT.findall(html)]
 
-
 def expected_meta(html):
     return f'\n  <meta http-equiv="Content-Security-Policy" content="{policy(script_hashes(html))}">'
 
-
 REFERRER = '\n  <meta name="referrer" content="no-referrer">'
-
 
 def main():
     for page in sorted(ROOT.glob("*.html")):
@@ -69,7 +63,6 @@ def main():
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + expected_meta(html) + REFERRER, 1)
         page.write_text(html, encoding="utf-8")
         print(f"{page.name}: {len(script_hashes(html))} inline script(s) allowed")
-
 
 if __name__ == "__main__":
     main()
