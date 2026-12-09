@@ -17,10 +17,8 @@ reports itself unavailable and the recommender scores on rules alone.
 import json
 import logging
 from pathlib import Path
-
 import joblib
 import numpy as np
-
 from . import features
 
 log = logging.getLogger(__name__)
@@ -107,17 +105,14 @@ class ModelBundle:
             "trained_at": self.metadata.get("trained_at"),
         }
 
-
 def _like_column(model):
     classes = list(model.classes_)
     return classes.index(1) if 1 in classes else len(classes) - 1
-
 
 def _probe_row():
     row = {name: 0.0 for name in features.NUMERIC_FEATURES}
     row.update({"occasion": "casual", "weather": "sunny", "style_pref": "none", "palette": "any"})
     return row
-
 
 # ---------------------------------------------------------------------------
 # per-person feedback model
@@ -157,16 +152,13 @@ def personal_similarity(candidate_rows, history, bundle):
     signal = (weights * labels[idx]).sum(axis=1) / weights.sum(axis=1)   # -1..1
     return 0.5 + 0.5 * signal
 
-
 _bundle = None
-
 
 def get_bundle(model_dir):
     global _bundle
     if _bundle is None or Path(model_dir) != _bundle.model_dir:
         _bundle = ModelBundle(model_dir).load()
     return _bundle
-
 
 def reset_bundle():
     global _bundle
