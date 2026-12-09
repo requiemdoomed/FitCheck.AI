@@ -13,21 +13,17 @@ palette, favorite_colors (list), avoided_colors (list), preferred_styles (list).
 
 from functools import lru_cache
 from itertools import combinations
-
 from . import catalog
 from .color import outfit_harmony, palette_fit, pair_harmony  # noqa: F401  (pair_harmony re-exported for tests)
 
 CORE_ROLES = ("top", "bottom", "dress", "footwear")
 ROLE_WEIGHT = {"top": 1.0, "bottom": 1.0, "dress": 2.0, "footwear": 1.0, "outerwear": 0.7, "accessory": 0.3}
 
-
 def attrs(item):
     return catalog.attributes(item["category"], item.get("subcategory"))
 
-
 def is_sporty(item):
     return item.get("style") == "sporty" or "sporty" in attrs(item)["tags"]
-
 
 # ---------------------------------------------------------------------------
 # occasion
@@ -49,7 +45,6 @@ def item_occasion_fit(item, occasion):
         elif rule["sporty"] is False and is_sporty(item):
             score *= 0.55
     return max(0.0, min(1.0, score))
-
 
 def score_occasion(items, ctx):
     occasion = ctx["occasion"]
@@ -74,7 +69,6 @@ def score_occasion(items, ctx):
         notes.append("none_tagged")
     return max(0.0, min(1.0, score)), notes, {"formality_spread": spread, "tagged": len(tagged)}
 
-
 # ---------------------------------------------------------------------------
 # weather
 # ---------------------------------------------------------------------------
@@ -93,9 +87,7 @@ def target_warmth(temp_c):
         return 5
     return 6
 
-
 WARM_ACCESSORY_MAX_TEMP = 12   # above this a scarf or beanie is styling, not insulation
-
 
 def outfit_warmth(items, temp_c):
     total = 0
@@ -111,7 +103,6 @@ def outfit_warmth(items, temp_c):
         total += a["warmth"]
     return total
 
-
 def _season_ok(item, temp_c):
     seasons = item.get("seasons") or []
     want = catalog.season_for_temperature(temp_c)
@@ -119,7 +110,6 @@ def _season_ok(item, temp_c):
         return True
     # spring and autumn are interchangeable in-between weather
     return want in ("spring", "autumn") and ({"spring", "autumn"} & set(seasons))
-
 
 def item_weather_fit(item, ctx):
     """Single-item check used to shortlist pieces before building outfits."""
@@ -155,7 +145,6 @@ def item_weather_fit(item, ctx):
         if a["warmth"] >= 2:
             score += 0.2 if temp < 8 else (-0.45 if temp >= 16 else 0)
     return max(0.0, min(1.0, score + 0.2))
-
 
 def score_weather(items, ctx):
     temp, weather = ctx["temperature_c"], ctx["weather"]
@@ -211,7 +200,6 @@ def score_weather(items, ctx):
     return max(0.0, min(1.0, score)), notes, {"warmth": warmth, "target_warmth": target,
                                               "season_fit": round(season_fit, 3)}
 
-
 # ---------------------------------------------------------------------------
 # style
 # ---------------------------------------------------------------------------
@@ -224,7 +212,6 @@ def item_style_fit(item, ctx):
     if preferred:
         return max(catalog.style_affinity(item["style"], s) for s in preferred)
     return 0.75
-
 
 def score_style(items, ctx):
     styles = [it["style"] for it in items if it["category"] != "accessory"]
@@ -251,7 +238,6 @@ def score_style(items, ctx):
     return max(0.0, min(1.0, score)), notes, {"coherence": round(coherence, 3),
                                               "match": None if match is None else round(match, 3)}
 
-
 # ---------------------------------------------------------------------------
 # colour
 # ---------------------------------------------------------------------------
@@ -259,7 +245,6 @@ def score_style(items, ctx):
 @lru_cache(maxsize=20000)
 def _harmony_cached(hexes):
     return outfit_harmony(list(hexes))
-
 
 def score_color(items, ctx):
     # accessories count, but only the first one, so a belt can't sink a look
@@ -295,7 +280,6 @@ def score_color(items, ctx):
     }
     return max(0.0, min(1.0, score)), notes, detail
 
-
 # ---------------------------------------------------------------------------
 
 def score_rules(items, ctx):
@@ -306,7 +290,6 @@ def score_rules(items, ctx):
         score, notes, detail = fn(items, ctx)
         out[name] = {"score": round(score, 4), "notes": notes, "detail": detail}
     return out
-
 
 def item_prefit(item, ctx):
     """Quick single-item suitability used to shortlist candidates."""
