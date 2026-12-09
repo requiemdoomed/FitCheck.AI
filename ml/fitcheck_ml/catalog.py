@@ -4,8 +4,6 @@ each kind of garment implies about warmth and formality.
 
 The frontend keeps a copy of these lists in assets/js/lib/catalog.js. A test
 (tests/static/test_pages.py) fails if the two ever drift apart.
-
-This module is plain Python on purpose: the notebook imports it too.
 """
 
 CATEGORIES = ["top", "bottom", "dress", "outerwear", "footwear", "accessory"]
