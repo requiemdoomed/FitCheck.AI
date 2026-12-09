@@ -3,8 +3,6 @@
 **A web app that answers "what should I wear today?" using the clothes you actually own,
 and shows the answer as a realistic photo of a person wearing them.**
 
-Designed and built by **Swayam Shakya**.
-
 FitCheck.AI is a complete web application: a **Flask** server with a **MySQL** database
 behind a single website. Sign in from any phone or computer and your wardrobe, photos,
 outfits and preferences are there. Outfit photos are made on the server by free,
