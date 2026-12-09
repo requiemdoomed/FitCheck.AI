@@ -60,11 +60,9 @@ def normalize_hex(value):
         v = "#" + "".join(c * 2 for c in v[1:])
     return v if HEX_RE.match(v) else None
 
-
 def hex_to_rgb(hex_color):
     h = hex_color.lstrip("#")
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
-
 
 def rgb_to_lab(rgb):
     def lin(c):
@@ -82,20 +80,16 @@ def rgb_to_lab(rgb):
     fx, fy, fz = f(x), f(y), f(z)
     return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz))
 
-
 @lru_cache(maxsize=4096)
 def hex_to_lab(hex_color):
     return rgb_to_lab(hex_to_rgb(hex_color))
 
-
 def chroma(lab):
     return math.hypot(lab[1], lab[2])
-
 
 def hue_angle(lab):
     h = math.degrees(math.atan2(lab[2], lab[1]))
     return h + 360 if h < 0 else h
-
 
 def delta_e_2000(lab1, lab2):
     """CIEDE2000 colour difference (Sharma, Wu & Dalal, 2005)."""
@@ -149,10 +143,8 @@ def delta_e_2000(lab1, lab2):
     return math.sqrt((dLp / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2
                      + Rt * (dCp / Sc) * (dHp / Sh))
 
-
 def delta_e(hex_a, hex_b):
     return delta_e_2000(hex_to_lab(hex_a), hex_to_lab(hex_b))
-
 
 @lru_cache(maxsize=2048)
 def nearest_name(hex_color):
@@ -160,13 +152,11 @@ def nearest_name(hex_color):
     lab = hex_to_lab(hex_color)
     return min(NAMED_COLORS, key=lambda n: delta_e_2000(lab, hex_to_lab(NAMED_COLORS[n])))
 
-
 # ---------------------------------------------------------------------------
 # colour behaviour
 # ---------------------------------------------------------------------------
 
 NEUTRAL_CHROMA = 14
-
 
 def is_neutral(hex_color):
     L, _, _ = lab = hex_to_lab(hex_color)
@@ -177,15 +167,12 @@ def is_neutral(hex_color):
     # khaki, stone, cream (light and muted)
     return (C < 34 and L < 42) or (C < 28 and L > 62)
 
-
 def is_bold(hex_color):
     return chroma(hex_to_lab(hex_color)) > 45
-
 
 def is_pastel(hex_color):
     lab = hex_to_lab(hex_color)
     return lab[0] > 70 and 12 < chroma(lab) < 45
-
 
 def is_earthy(hex_color):
     lab = hex_to_lab(hex_color)
@@ -193,7 +180,6 @@ def is_earthy(hex_color):
     h = hue_angle(lab)
     # browns, olives, rusts, khakis: warm-ish hues, muted to medium chroma
     return 8 < C < 50 and 25 <= h <= 115 and lab[0] < 80
-
 
 def pair_harmony(hex_a, hex_b):
     """
@@ -221,7 +207,6 @@ def pair_harmony(hex_a, hex_b):
         return 0.7, "complementary", dE
     return 0.42, "clash", dE
 
-
 def outfit_harmony(hexes):
     """
     Harmony for a whole outfit. Returns (score 0..1, details dict).
@@ -246,7 +231,6 @@ def outfit_harmony(hexes):
         score -= 0.06 * (loud - 2)   # three or more saturated colours gets busy
     score = max(0.0, min(1.0, score))
     return score, {"pairs": pairs, "weakest": weakest, "loud": loud, "mean": round(mean, 3)}
-
 
 def palette_fit(hexes, palette):
     """How well the outfit's colours match a requested palette, 0..1."""
